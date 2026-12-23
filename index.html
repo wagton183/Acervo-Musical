@@ -1,1165 +1,621 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="antialiased">
+<html lang="pt-BR" class="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Acervo Musical — Partituras e Áudios</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Acervo Musical</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Acervo Musical" />
 
-    <!-- Fonte Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        }
-                    }
-                }
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
             }
+          }
         }
-    </script>
+      }
+    };
+  </script>
 
-    <!-- Ícones Lucide via CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-    <style>
-        /* Oculta barra de rolagem horizontal mantendo o deslize suave no mobile */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Animação suave para modais e toasts */
-        @keyframes slideUp {
-            from { transform: translateY(16px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        .animate-slide-up {
-            animation: slideUp 0.22s ease-out forwards;
-        }
-    </style>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { -webkit-tap-highlight-color: transparent; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-28">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-28">
 
-    <!-- =========================================================
-         CABEÇALHO FIXO (MOBILE-FIRST)
-         ========================================================= -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
-        <div class="max-w-5xl mx-auto px-4 pt-3 pb-3">
-            <!-- Linha Superior: Marca + Ações -->
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
-                        <i data-lucide="music" class="w-5 h-5"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Acervo Musical</h1>
-                            <span id="demoBadge" class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shrink-0">
-                                Modo Demonstração
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">Partituras e áudios organizados em um só lugar</p>
-                    </div>
-                </div>
-
-                <!-- Botões de Ação do Topo -->
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <!-- Botão Nova Música (Desktop / Tablet) -->
-                    <button onclick="abrirModalNovaMusica()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Nova Música</span>
-                    </button>
-
-                    <!-- Alternar Tema Claro/Escuro -->
-                    <button onclick="alternarTema()" title="Alternar tema" aria-label="Alternar tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-                    </button>
-
-                    <!-- Configurações (API URL) -->
-                    <button onclick="abrirModalConfig()" title="Configurar conexão Drive / Apps Script" aria-label="Configurações" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Barra de Busca Instantânea -->
-            <div class="relative mb-3">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input
-                    type="text"
-                    id="inputBusca"
-                    placeholder="Buscar por nome da música..."
-                    autocomplete="off"
-                    class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition placeholder:text-slate-400"
-                >
-                <button id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <!-- Filtros em Pílulas Deslizáveis: Categoria / Momento -->
-            <div class="space-y-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">Momento:</span>
-                    <div id="filtroCategorias" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                        <!-- Preenchido via JS -->
-                    </div>
-                </div>
-
-                <!-- Filtros em Pílulas Deslizáveis: Tipo da Música -->
-                <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">Tipo:</span>
-                    <div id="filtroTipos" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                        <!-- Preenchido via JS -->
-                    </div>
-                </div>
-            </div>
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="music" class="w-5 h-5"></i>
         </div>
-    </header>
-
-    <!-- =========================================================
-         CONTEÚDO PRINCIPAL (LISTA DE MÚSICAS)
-         ========================================================= -->
-    <main class="max-w-5xl mx-auto px-4 pt-4">
-        <!-- Barra de Status e Contador -->
-        <div class="flex items-center justify-between gap-2 mb-4">
-            <p id="contadorResultados" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-                Carregando acervo...
-            </p>
-            <button id="btnResetFiltros" onclick="resetarFiltros()" class="hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                Limpar filtros
-            </button>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Acervo Musical</h1>
+          <p id="contadorMusicas" class="text-xs text-slate-500 dark:text-slate-400">Carregando acervo...</p>
         </div>
+      </div>
 
-        <!-- Estado de Carregamento -->
-        <div id="estadoCarregando" class="hidden py-16 text-center">
-            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin mb-3"></div>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Buscando partituras e áudios no Google Drive...</p>
-        </div>
-
-        <!-- Grade de Cards -->
-        <div id="gridMusicas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            <!-- Cards gerados dinamicamente -->
-        </div>
-
-        <!-- Estado Vazio -->
-        <div id="estadoVazio" class="hidden py-16 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-6">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
-                <i data-lucide="music-2" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-base font-semibold mb-1">Nenhuma música encontrada</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Tente ajustar a busca ou limpar os filtros selecionados.</p>
-            <button onclick="resetarFiltros()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
-                Mostrar todas as músicas
-            </button>
-        </div>
-    </main>
-
-    <!-- Botão Flutuante (FAB) para Mobile: + Nova Música -->
-    <button onclick="abrirModalNovaMusica()" aria-label="Adicionar Nova Música" class="sm:hidden fixed right-4 bottom-6 z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition">
-        <i data-lucide="plus" class="w-5 h-5"></i>
-        <span>Nova</span>
-    </button>
-
-    <!-- =========================================================
-         PLAYER DE ÁUDIO FIXO NO RODAPÉ
-         ========================================================= -->
-    <div id="playerRodape" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 shadow-2xl animate-slide-up">
-        <div class="max-w-5xl mx-auto px-4 py-3">
-            <div class="flex items-center justify-between gap-3 mb-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                        <i data-lucide="headphones" class="w-4 h-4"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p id="playerTitulo" class="text-sm font-semibold truncate">Nome da Música</p>
-                        <p id="playerSubtitulo" class="text-xs text-slate-500 dark:text-slate-400 truncate">Categoria • Tipo</p>
-                    </div>
-                </div>
-                <button onclick="fecharPlayer()" aria-label="Fechar player" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Container do Player Real (Iframe Drive) -->
-            <div id="playerDriveContainer" class="hidden">
-                <iframe id="playerDriveIframe" class="w-full h-16 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800" allow="autoplay"></iframe>
-            </div>
-
-            <!-- Container do Player Simulado (Modo Demo) -->
-            <div id="playerDemoContainer" class="hidden flex items-center gap-3 pt-1">
-                <button id="btnPlayPauseDemo" onclick="alternarPlayDemo()" class="w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 transition">
-                    <i data-lucide="pause" class="w-4 h-4"></i>
-                </button>
-                <div class="flex-1">
-                    <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden cursor-pointer" onclick="pularProgressoDemo(event)">
-                        <div id="barraProgressoDemo" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                        <span id="tempoAtualDemo">0:00</span>
-                        <span class="text-amber-600 dark:text-amber-400 font-medium">Simulação (Modo Demo)</span>
-                        <span>3:20</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <div class="flex items-center gap-2">
+        <button onclick="carregarAcervo()" title="Atualizar lista" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          <i data-lucide="refresh-cw" id="iconRefresh" class="w-4 h-4"></i>
+        </button>
+        <button onclick="alternarTema()" title="Alternar tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          <i data-lucide="moon" id="iconTema" class="w-4 h-4"></i>
+        </button>
+        <button onclick="abrirModalConfig()" title="Configurações da API" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button onclick="abrirModalCadastro()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Nova Música</span>
+        </button>
+      </div>
     </div>
 
-    <!-- =========================================================
-         MODAL: VISUALIZADOR DE PARTITURA
-         ========================================================= -->
-    <div id="modalPartitura" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-4xl h-[92vh] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden animate-slide-up">
-            <!-- Cabeçalho do Modal -->
-            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                <div class="min-w-0">
-                    <h2 id="partituraTitulo" class="text-sm sm:text-base font-bold truncate">Partitura</h2>
-                    <p id="partituraSubtitulo" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <a id="partituraLinkExterno" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">Abrir / Baixar</span>
-                    </a>
-                    <button onclick="fecharModalPartitura()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
+    <!-- Barra de Busca e Filtros -->
+    <div class="max-w-5xl mx-auto px-4 pb-3 space-y-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          id="inputBusca"
+          type="text"
+          placeholder="Buscar por nome da música, categoria ou tipo..."
+          oninput="renderizarLista()"
+          class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm transition"
+        />
+        <button id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
 
-            <!-- Corpo do Visualizador -->
-            <div class="flex-1 bg-slate-100 dark:bg-slate-950 relative overflow-hidden">
-                <!-- Iframe Real do Google Drive -->
-                <iframe id="partituraIframe" class="hidden w-full h-full border-0"></iframe>
+      <!-- Pílulas de Categoria / Momento -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="filtrosCategoria"></div>
 
-                <!-- Visualização Simulada (Modo Demo) -->
-                <div id="partituraDemoPreview" class="hidden w-full h-full overflow-y-auto p-4 sm:p-8 flex flex-col items-center">
-                    <div class="bg-white text-slate-900 w-full max-w-2xl rounded-xl shadow-md border border-slate-200 p-6 sm:p-10">
-                        <div class="text-center border-b border-slate-200 pb-4 mb-6">
-                            <p class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold mb-1">Visualização Simulada (Modo Demonstração)</p>
-                            <h3 id="demoSheetTitle" class="text-2xl font-bold text-slate-900">Título da Música</h3>
-                            <p id="demoSheetMeta" class="text-sm text-slate-500 mt-1">Arranjo • Categoria</p>
-                        </div>
+      <!-- Pílulas de Tipo -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="filtrosTipo"></div>
+    </div>
+  </header>
 
-                        <!-- Pautas Musicais SVG -->
-                        <div class="space-y-8 my-6 opacity-85">
-                            <svg viewBox="0 0 600 90" class="w-full h-auto text-slate-800">
-                                <g stroke="currentColor" stroke-width="1.2">
-                                    <line x1="10" y1="20" x2="590" y2="20" />
-                                    <line x1="10" y1="30" x2="590" y2="30" />
-                                    <line x1="10" y1="40" x2="590" y2="40" />
-                                    <line x1="10" y1="50" x2="590" y2="50" />
-                                    <line x1="10" y1="60" x2="590" y2="60" />
-                                    <line x1="200" y1="20" x2="200" y2="60" />
-                                    <line x1="400" y1="20" x2="400" y2="60" />
-                                    <line x1="590" y1="20" x2="590" y2="60" stroke-width="2.5" />
-                                </g>
-                                <text x="20" y="54" font-size="42" font-family="serif" fill="currentColor">𝄞</text>
-                                <text x="58" y="38" font-size="16" font-weight="bold" fill="currentColor">4</text>
-                                <text x="58" y="56" font-size="16" font-weight="bold" fill="currentColor">4</text>
-                                <!-- Notas -->
-                                <ellipse cx="105" cy="45" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="111" y1="45" x2="111" y2="15" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="145" cy="35" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="151" y1="35" x2="151" y2="10" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="240" cy="40" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="246" y1="40" x2="246" y2="12" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="290" cy="30" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="296" y1="30" x2="296" y2="60" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="345" cy="25" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="351" y1="25" x2="351" y2="55" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="445" cy="35" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="451" y1="35" x2="451" y2="10" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="510" cy="45" rx="6" ry="4.5" fill="none" stroke="currentColor" stroke-width="2" />
-                                <line x1="516" y1="45" x2="516" y2="15" stroke="currentColor" stroke-width="1.5" />
-                            </svg>
+  <!-- Conteúdo Principal -->
+  <main class="max-w-5xl mx-auto px-4 pt-5">
+    <!-- Banner de Erro de Conexão -->
+    <div id="bannerErro" class="hidden mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm flex items-start gap-3">
+      <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+      <div class="flex-1">
+        <p class="font-semibold">Não foi possível conectar ao Google Apps Script</p>
+        <p id="textoErro" class="text-xs mt-1 opacity-90"></p>
+      </div>
+      <button onclick="abrirModalConfig()" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium shrink-0">Revisar URL</button>
+    </div>
 
-                            <svg viewBox="0 0 600 90" class="w-full h-auto text-slate-800">
-                                <g stroke="currentColor" stroke-width="1.2">
-                                    <line x1="10" y1="20" x2="590" y2="20" />
-                                    <line x1="10" y1="30" x2="590" y2="30" />
-                                    <line x1="10" y1="40" x2="590" y2="40" />
-                                    <line x1="10" y1="50" x2="590" y2="50" />
-                                    <line x1="10" y1="60" x2="590" y2="60" />
-                                    <line x1="220" y1="20" x2="220" y2="60" />
-                                    <line x1="410" y1="20" x2="410" y2="60" />
-                                    <line x1="585" y1="20" x2="585" y2="60" />
-                                    <line x1="590" y1="20" x2="590" y2="60" stroke-width="3" />
-                                </g>
-                                <text x="20" y="54" font-size="42" font-family="serif" fill="currentColor">𝄞</text>
-                                <ellipse cx="95" cy="50" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="101" y1="50" x2="101" y2="20" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="155" cy="40" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="161" y1="40" x2="161" y2="12" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="270" cy="30" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="276" y1="30" x2="276" y2="60" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="335" cy="35" rx="6" ry="4.5" fill="currentColor" />
-                                <line x1="341" y1="35" x2="341" y2="10" stroke="currentColor" stroke-width="1.5" />
-                                <ellipse cx="475" cy="40" rx="7" ry="5" fill="none" stroke="currentColor" stroke-width="2" />
-                            </svg>
-                        </div>
+    <!-- Estado de Carregamento -->
+    <div id="estadoLoading" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="h-32 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
+      <div class="h-32 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
+      <div class="h-32 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
+      <div class="h-32 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
+    </div>
 
-                        <div class="mt-8 pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
-                            Quando conectado ao seu Google Drive, o PDF ou imagem real da partitura aparecerá aqui automaticamente.
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Grid de Músicas -->
+    <div id="listaMusicas" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+    <!-- Estado Vazio -->
+    <div id="estadoVazio" class="hidden text-center py-16 px-4">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+        <i data-lucide="music-2" class="w-8 h-8"></i>
+      </div>
+      <h2 class="font-semibold text-base">Nenhuma música encontrada</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tente limpar os filtros ou cadastre uma nova música no botão "+ Nova Música".</p>
+    </div>
+  </main>
+
+  <!-- Player de Áudio Fixo no Rodapé -->
+  <div id="playerBar" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div class="max-w-5xl mx-auto px-4 py-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <p id="playerTitulo" class="text-sm font-semibold truncate"></p>
         </div>
-    </div>
-
-    <!-- =========================================================
-         MODAL: NOVA MÚSICA (PROTEGIDO POR PIN)
-         ========================================================= -->
-    <div id="modalNovaMusica" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="folder-plus" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-                    <h2 class="text-base font-bold">Adicionar Nova Música</h2>
-                </div>
-                <button onclick="fecharModalNovaMusica()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- ETAPA 1: Validação de PIN -->
-            <div id="etapaPin" class="p-5 space-y-4">
-                <div class="text-center">
-                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="lock" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-sm font-semibold">Área Restrita</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Digite o PIN de administrador para cadastrar novas partituras e áudios.</p>
-                </div>
-
-                <div>
-                    <input
-                        type="password"
-                        id="inputPin"
-                        inputmode="numeric"
-                        maxlength="8"
-                        placeholder="Digite o PIN"
-                        class="w-full text-center tracking-[0.4em] text-lg font-bold py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 outline-none"
-                    >
-                    <p id="dicaPinDemo" class="hidden text-[11px] text-center text-amber-600 dark:text-amber-400 mt-2">
-                        Modo Demonstração: o PIN padrão é <strong>1234</strong>
-                    </p>
-                    <p id="erroPin" class="hidden text-xs text-center text-rose-500 mt-2 font-medium">PIN incorreto. Tente novamente.</p>
-                </div>
-
-                <button onclick="validarPin()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
-                    Desbloquear Cadastro
-                </button>
-            </div>
-
-            <!-- ETAPA 2: Formulário de Cadastro -->
-            <form id="formNovaMusica" onsubmit="salvarNovaMusica(event)" class="hidden p-5 space-y-4 overflow-y-auto">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nome da Música *</label>
-                    <input type="text" id="campoNome" required placeholder="Ex: Brisa da Manhã" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Categoria / Momento *</label>
-                        <input type="text" id="campoCategoria" list="listaCategoriasDatalist" required placeholder="Escolha ou digite..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
-                        <datalist id="listaCategoriasDatalist"></datalist>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tipo da Música *</label>
-                        <input type="text" id="campoTipo" list="listaTiposDatalist" required placeholder="Escolha ou digite..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
-                        <datalist id="listaTiposDatalist"></datalist>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Arquivo da Partitura (PDF ou Imagem)</label>
-                    <input type="file" id="campoPartitura" accept=".pdf,image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-900/40 dark:file:text-indigo-300 hover:file:bg-indigo-100 cursor-pointer">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Arquivo de Áudio (MP3, WAV, M4A, OGG)</label>
-                    <input type="file" id="campoAudio" accept=".mp3,.wav,.m4a,.ogg,audio/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-900/40 dark:file:text-indigo-300 hover:file:bg-indigo-100 cursor-pointer">
-                </div>
-
-                <div class="pt-2 flex items-center gap-2">
-                    <button type="button" onclick="fecharModalNovaMusica()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-medium transition">
-                        Cancelar
-                    </button>
-                    <button type="submit" id="btnSalvarMusica" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-                        <span>Salvar no Acervo</span>
-                    </button>
-                </div>
-            </form>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="playerLinkExterno" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir
+          </a>
+          <button onclick="fecharPlayer()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
+      </div>
+      <iframe id="playerIframe" src="" class="w-full h-16 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800" allow="autoplay"></iframe>
     </div>
+  </div>
 
-    <!-- =========================================================
-         MODAL: CONFIGURAÇÕES (API_URL)
-         ========================================================= -->
-    <div id="modalConfig" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-slide-up">
-            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="settings" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-                    <h2 class="text-base font-bold">Conexão Google Apps Script</h2>
-                </div>
-                <button onclick="fecharModalConfig()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-5 space-y-4">
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Cole abaixo a URL do seu Web App do Google Apps Script para conectar este aplicativo às suas pastas do Google Drive. Deixe em branco para usar o <strong>Modo Demonstração</strong>.
-                </p>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">URL da API (Apps Script)</label>
-                    <input type="url" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-xs outline-none">
-                </div>
-                <div class="flex items-center gap-2 pt-1">
-                    <button onclick="limparConfigApi()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">
-                        Usar Demo
-                    </button>
-                    <button onclick="salvarConfigApi()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-                        Salvar e Recarregar
-                    </button>
-                </div>
-            </div>
+  <!-- Modal Visualizador de Partitura -->
+  <div id="modalPartitura" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-4xl h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="modalPartituraTitulo" class="font-bold text-base truncate">Partitura</h3>
+          <p id="modalPartituraSub" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
         </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="modalPartituraLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir / Baixar
+          </a>
+          <button onclick="fecharModalPartitura()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 dark:bg-slate-950">
+        <iframe id="iframePartitura" src="" class="w-full h-full border-0"></iframe>
+      </div>
     </div>
+  </div>
 
-    <!-- =========================================================
-         NOTIFICAÇÃO TOAST
-         ========================================================= -->
-    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2 animate-slide-up">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0"></i>
-        <span id="toastMensagem">Ação concluída!</span>
+  <!-- Modal Cadastro de Nova Música -->
+  <div id="modalCadastro" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="upload-cloud" class="w-5 h-5 text-brand-600"></i>
+          Cadastrar Nova Música
+        </h3>
+        <button onclick="fecharModalCadastro()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="formCadastro" onsubmit="enviarNovaMusica(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Nome da Música *</label>
+          <input id="cadNome" type="text" required placeholder="Ex: Alegrai-vos no Senhor" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Categoria / Momento *</label>
+            <input id="cadCategoria" list="sugestoesCategorias" required placeholder="Ex: Entrada, Salmo, Comunhão..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
+            <datalist id="sugestoesCategorias">
+              <option value="Entrada / Abertura"></option>
+              <option value="Ato Penitencial"></option>
+              <option value="Glória"></option>
+              <option value="Salmos"></option>
+              <option value="Aclamação"></option>
+              <option value="Oferendas"></option>
+              <option value="Santo"></option>
+              <option value="Comunhão"></option>
+              <option value="Final"></option>
+              <option value="Advento"></option>
+              <option value="Natal"></option>
+              <option value="Quaresma"></option>
+              <option value="Páscoa"></option>
+              <option value="Mariano"></option>
+              <option value="Refrãos Meditativos"></option>
+              <option value="Geral"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Tipo da Música *</label>
+            <input id="cadTipo" list="sugestoesTipos" required placeholder="Ex: Partitura + Áudio" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
+            <datalist id="sugestoesTipos">
+              <option value="Partitura + Áudio"></option>
+              <option value="Só Partitura"></option>
+              <option value="Só Áudio"></option>
+              <option value="Cifra"></option>
+              <option value="Caderno / Hinário"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-4 h-4 text-brand-600"></i> Partitura (PDF / Imagem)
+            </label>
+            <input id="cadPartitura" type="file" accept=".pdf,image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 dark:file:bg-brand-900/40 dark:file:text-brand-300" />
+          </div>
+
+          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="headphones" class="w-4 h-4 text-emerald-600"></i> Áudio (MP3 / M4A / WAV)
+            </label>
+            <input id="cadAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-900/40 dark:file:text-emerald-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">PIN de Administrador *</label>
+          <input id="cadPin" type="password" inputmode="numeric" required placeholder="Digite o PIN configurado no Apps Script" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
+        </div>
+
+        <div id="statusCadastro" class="hidden text-xs p-3 rounded-xl"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="fecharModalCadastro()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Cancelar</button>
+          <button id="btnSalvarMusica" type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Salvar no Drive</span>
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- =========================================================
-         LÓGICA JAVASCRIPT DA APLICAÇÃO
-         ========================================================= -->
-    <script>
-        // =========================================================
-        // CONFIGURAÇÃO PRINCIPAL
-        // Cole a URL do seu Google Apps Script aqui quando publicar
-        // =========================================================
-        const API_URL = "";
-        const PIN_PADRAO_DEMO = "1234";
+  <!-- Modal Configurações -->
+  <div id="modalConfig" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-brand-600"></i>
+          Configuração da API
+        </h3>
+        <button onclick="fecharModalConfig()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">URL do Google Apps Script (/exec)</label>
+          <input id="inputApiUrl" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-xs font-mono" />
+          <p class="text-[11px] text-slate-500 mt-1.5">A URL oficial já vem configurada por padrão. Só altere se você fizer uma nova implantação no Apps Script.</p>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="restaurarUrlPadrao()" class="text-xs text-brand-600 hover:underline font-medium">Restaurar padrão</button>
+          <div class="flex gap-2">
+            <button onclick="fecharModalConfig()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Fechar</button>
+            <button onclick="salvarConfig()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Salvar e Testar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        // Dados de demonstração (usados quando API_URL está vazia)
-        const MUSICAS_DEMO = [
-            {
-                id: "demo-1",
-                nome: "Horizonte Claro",
-                categoria: "Abertura",
-                tipo: "Banda Completa",
-                idPartitura: "",
-                idAudio: "",
-                demo: true
-            },
-            {
-                id: "demo-2",
-                nome: "Brisa de Outono",
-                categoria: "Clima Suave",
-                tipo: "Voz e Violão",
-                idPartitura: "",
-                idAudio: "",
-                demo: true
-            },
-            {
-                id: "demo-3",
-                nome: "Ritmo da Cidade",
-                categoria: "Animada",
-                tipo: "Banda Completa",
-                idPartitura: "",
-                idAudio: "",
-                demo: true
-            },
-            {
-                id: "demo-4",
-                nome: "Valsa das Estações",
-                categoria: "Especial",
-                tipo: "Instrumental",
-                idPartitura: "",
-                idAudio: "",
-                demo: true
-            },
-            {
-                id: "demo-5",
-                nome: "Eco das Montanhas",
-                categoria: "Clima Suave",
-                tipo: "Coral / Vocal",
-                idPartitura: "",
-                idAudio: "",
-                demo: true
-            },
-            {
-                id: "demo-6",
-                nome: "Até Logo (Final)",
-                categoria: "Encerramento",
-                tipo: "Voz e Violão",
-                idPartitura: "",
-                idAudio: "",
-                demo: true
-            }
-        ];
+  <!-- Toast de Notificação -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
 
-        // Estado da Aplicação
-        let musicas = [];
-        let categoriaSelecionada = "Todas";
-        let tipoSelecionado = "Todos";
-        let termoBusca = "";
-        let pinValidado = "";
+  <script>
+    // =========================================================================
+    // URL OFICIAL DO SEU GOOGLE APPS SCRIPT (já fixada para todos os usuários)
+    // =========================================================================
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwUOLfpI-4A-GOekPdtWK8HaQs8qpm6kOWDujMvGGyrtytFF1NhhiThZRqAy5XVUCOM2Q/exec';
 
-        // Estado do Player Simulado (Demo)
-        let intervaloDemo = null;
-        let progressoDemo = 0;
-        let tocandoDemo = false;
+    let apiUrl = localStorage.getItem('acervo_api_url') || DEFAULT_API_URL;
+    let musicas = [];
+    let categoriaAtiva = 'Todas';
+    let tipoAtivo = 'Todos';
 
-        // Retorna a URL ativa (prioriza localStorage para testes rápidos, depois constante API_URL)
-        function obterApiUrlAtiva() {
-            const salva = localStorage.getItem("acervo_api_url");
-            if (salva !== null) return salva.trim();
-            return API_URL.trim();
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      aplicarTemaSalvo();
+      lucide.createIcons();
+      carregarAcervo();
+    });
+
+    // Tema Claro / Escuro
+    function aplicarTemaSalvo() {
+      const tema = localStorage.getItem('acervo_tema') || 'light';
+      document.documentElement.classList.toggle('dark', tema === 'dark');
+      atualizarIconeTema();
+    }
+
+    function alternarTema() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('acervo_tema', isDark ? 'dark' : 'light');
+      atualizarIconeTema();
+    }
+
+    function atualizarIconeTema() {
+      const icon = document.getElementById('iconTema');
+      if (!icon) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+    }
+
+    // Toast
+    function mostrarToast(msg, tipo = 'ok') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed top-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${
+        tipo === 'erro' ? 'bg-red-600' : 'bg-emerald-600'
+      }`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    // Carregar músicas da planilha (GET)
+    async function carregarAcervo() {
+      const loading = document.getElementById('estadoLoading');
+      const lista = document.getElementById('listaMusicas');
+      const vazio = document.getElementById('estadoVazio');
+      const bannerErro = document.getElementById('bannerErro');
+      const iconRefresh = document.getElementById('iconRefresh');
+
+      bannerErro.classList.add('hidden');
+      loading.classList.remove('hidden');
+      lista.classList.add('hidden');
+      vazio.classList.add('hidden');
+      iconRefresh.classList.add('animate-spin');
+
+      try {
+        const res = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data.ok) throw new Error(data.error || 'Resposta inválida do servidor.');
+
+        musicas = Array.isArray(data.items) ? data.items : [];
+        montarFiltros();
+        renderizarLista();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('textoErro').textContent =
+          `Detalhe: ${err.message}. Verifique se a implantação no Apps Script está publicada para "Qualquer pessoa" e se a URL está correta.`;
+        bannerErro.classList.remove('hidden');
+        document.getElementById('contadorMusicas').textContent = 'Erro de conexão';
+      } finally {
+        loading.classList.add('hidden');
+        iconRefresh.classList.remove('animate-spin');
+      }
+    }
+
+    // Montar pílulas de filtro dinamicamente
+    function montarFiltros() {
+      const categorias = ['Todas', ...new Set(musicas.map(m => m.categoria).filter(Boolean))].sort((a, b) => a === 'Todas' ? -1 : a.localeCompare(b));
+      const tipos = ['Todos', ...new Set(musicas.map(m => m.tipo).filter(Boolean))].sort((a, b) => a === 'Todos' ? -1 : a.localeCompare(b));
+
+      if (!categorias.includes(categoriaAtiva)) categoriaAtiva = 'Todas';
+      if (!tipos.includes(tipoAtivo)) tipoAtivo = 'Todos';
+
+      const divCat = document.getElementById('filtrosCategoria');
+      divCat.innerHTML = categorias.map(cat => `
+        <button onclick="selecionarCategoria('${escaparAspas(cat)}')"
+          class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+            categoriaAtiva === cat
+              ? 'bg-brand-600 text-white shadow-sm'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }">
+          ${escaparHtml(cat)}
+        </button>
+      `).join('');
+
+      const divTipo = document.getElementById('filtrosTipo');
+      divTipo.innerHTML = tipos.map(tipo => `
+        <button onclick="selecionarTipo('${escaparAspas(tipo)}')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition border ${
+            tipoAtivo === tipo
+              ? 'bg-slate-800 text-white border-slate-800 dark:bg-white dark:text-slate-900 dark:border-white'
+              : 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-400'
+          }">
+          ${escaparHtml(tipo)}
+        </button>
+      `).join('');
+    }
+
+    function selecionarCategoria(cat) {
+      categoriaAtiva = cat;
+      montarFiltros();
+      renderizarLista();
+    }
+
+    function selecionarTipo(tipo) {
+      tipoAtivo = tipo;
+      montarFiltros();
+      renderizarLista();
+    }
+
+    function limparBusca() {
+      document.getElementById('inputBusca').value = '';
+      renderizarLista();
+    }
+
+    // Renderizar cards de música
+    function renderizarLista() {
+      const busca = document.getElementById('inputBusca').value.trim().toLowerCase();
+      document.getElementById('btnLimparBusca').classList.toggle('hidden', !busca);
+
+      const filtradas = musicas.filter(m => {
+        const matchCat = categoriaAtiva === 'Todas' || m.categoria === categoriaAtiva;
+        const matchTipo = tipoAtivo === 'Todos' || m.tipo === tipoAtivo;
+        const matchBusca = !busca ||
+          (m.nome || '').toLowerCase().includes(busca) ||
+          (m.categoria || '').toLowerCase().includes(busca) ||
+          (m.tipo || '').toLowerCase().includes(busca);
+        return matchCat && matchTipo && matchBusca;
+      });
+
+      document.getElementById('contadorMusicas').textContent =
+        `${filtradas.length} ${filtradas.length === 1 ? 'música' : 'músicas'} ${musicas.length !== filtradas.length ? `de ${musicas.length}` : ''}`;
+
+      const lista = document.getElementById('listaMusicas');
+      const vazio = document.getElementById('estadoVazio');
+
+      if (filtradas.length === 0) {
+        lista.classList.add('hidden');
+        vazio.classList.remove('hidden');
+        return;
+      }
+
+      vazio.classList.add('hidden');
+      lista.classList.remove('hidden');
+
+      lista.innerHTML = filtradas.map(m => {
+        const temPartitura = Boolean(m.partituraUrl);
+        const temAudio = Boolean(m.audioUrl);
+
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="font-bold text-base leading-snug text-slate-900 dark:text-white break-words">${escaparHtml(m.nome)}</h2>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">
+                    ${escaparHtml(m.categoria || 'Geral')}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    ${escaparHtml(m.tipo || 'Geral')}
+                  </span>
+                </div>
+              </div>
+              <button onclick="excluirMusica('${escaparAspas(m.id)}', '${escaparAspas(m.nome)}')" title="Excluir música"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition shrink-0">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              ${temPartitura ? `
+                <button onclick="abrirPartitura('${escaparAspas(m.nome)}', '${escaparAspas(m.categoria)}', '${escaparAspas(m.partituraUrl)}')"
+                  class="flex-1 min-w-[110px] py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Partitura
+                </button>
+              ` : ''}
+
+              ${temAudio ? `
+                <button onclick="tocarAudio('${escaparAspas(m.nome)}', '${escaparAspas(m.audioUrl)}')"
+                  class="flex-1 min-w-[100px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i> Ouvir Áudio
+                </button>
+              ` : ''}
+
+              <button onclick="compartilharWhatsApp('${escaparAspas(m.id)}')"
+                class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-green-100 text-slate-700 hover:text-green-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-green-900/40 dark:hover:text-green-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                title="Enviar no WhatsApp">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span class="${(!temPartitura && !temAudio) ? '' : 'hidden sm:inline'}">WhatsApp</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Visualizar Partitura
+    function abrirPartitura(nome, categoria, url) {
+      document.getElementById('modalPartituraTitulo').textContent = nome;
+      document.getElementById('modalPartituraSub').textContent = categoria || '';
+      document.getElementById('iframePartitura').src = url;
+      document.getElementById('modalPartituraLink').href = url.replace('/preview', '/view');
+      document.getElementById('modalPartitura').classList.remove('hidden');
+    }
+
+    function fecharModalPartitura() {
+      document.getElementById('modalPartitura').classList.add('hidden');
+      document.getElementById('iframePartitura').src = '';
+    }
+
+    // Tocar Áudio
+    function tocarAudio(nome, url) {
+      document.getElementById('playerTitulo').textContent = nome;
+      document.getElementById('playerIframe').src = url;
+      document.getElementById('playerLinkExterno').href = url.replace('/preview', '/view');
+      document.getElementById('playerBar').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function fecharPlayer() {
+      document.getElementById('playerBar').classList.add('hidden');
+      document.getElementById('playerIframe').src = '';
+    }
+
+    // Compartilhar no WhatsApp
+    function compartilharWhatsApp(id) {
+      const m = musicas.find(x => x.id === id);
+      if (!m) return;
+
+      let texto = `🎵 *${m.nome}*\n`;
+      if (m.categoria) texto += `📂 Categoria: ${m.categoria}\n`;
+      if (m.partituraUrl) texto += `\n📄 *Partitura:*\n${m.partituraUrl.replace('/preview', '/view')}\n`;
+      if (m.audioUrl) texto += `\n🎧 *Áudio:*\n${m.audioUrl.replace('/preview', '/view')}\n`;
+
+      const urlWa = `https://wa.me/?text=${encodeURIComponent(texto.trim())}`;
+      window.open(urlWa, '_blank', 'noopener');
+    }
+
+    // Cadastro de Nova Música (POST em text/plain para evitar bloqueio de CORS)
+    function abrirModalCadastro() {
+      document.getElementById('formCadastro').reset();
+      document.getElementById('statusCadastro').classList.add('hidden');
+      document.getElementById('modalCadastro').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function fecharModalCadastro() {
+      document.getElementById('modalCadastro').classList.add('hidden');
+    }
+
+    function lerArquivoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Falha ao ler arquivo local.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function enviarNovaMusica(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSalvarMusica');
+      const statusBox = document.getElementById('statusCadastro');
+
+      const nome = document.getElementById('cadNome').value.trim();
+      const categoria = document.getElementById('cadCategoria').value.trim();
+      const tipo = document.getElementById('cadTipo').value.trim();
+      const pin = document.getElementById('cadPin').value.trim();
+      const filePartitura = document.getElementById('cadPartitura').files[0];
+      const fileAudio = document.getElementById('cadAudio').files[0];
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Enviando...</span>`;
+      lucide.createIcons();
+
+      statusBox.className = 'text-xs p-3 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300';
+      statusBox.textContent = 'Preparando arquivos e enviando para o Google Drive...';
+      statusBox.classList.remove('hidden');
+
+      try {
+        const payload = { nome, categoria, tipo, pin };
+
+        if (filePartitura) {
+          payload.partituraBase64 = await lerArquivoBase64(filePartitura);
+          payload.partituraNome = filePartitura.name;
+          payload.partituraMime = filePartitura.type || 'application/pdf';
         }
 
-        function estaEmModoDemo() {
-            return obterApiUrlAtiva() === "";
+        if (fileAudio) {
+          payload.audioBase64 = await lerArquivoBase64(fileAudio);
+          payload.audioNome = fileAudio.name;
+          payload.audioMime = fileAudio.type || 'audio/mpeg';
         }
 
-        // =========================================================
-        // INICIALIZAÇÃO E TEMA
-        // =========================================================
-        function inicializarTema() {
-            const temaSalvo = localStorage.getItem("acervo_tema");
-            const prefereEscuro = window.matchMedia("(prefers-color-scheme: dark)").matches;
-            if (temaSalvo === "dark" || (!temaSalvo && prefereEscuro)) {
-                document.documentElement.classList.add("dark");
-            } else {
-                document.documentElement.classList.remove("dark");
-            }
-        }
-
-        function alternarTema() {
-            const ehEscuro = document.documentElement.classList.toggle("dark");
-            localStorage.setItem("acervo_tema", ehEscuro ? "dark" : "light");
-            lucide.createIcons();
-        }
-
-        async function inicializarApp() {
-            inicializarTema();
-            configurarEventosBusca();
-
-            const urlAtiva = obterApiUrlAtiva();
-            const demoBadge = document.getElementById("demoBadge");
-
-            if (!urlAtiva) {
-                demoBadge.classList.remove("hidden");
-                musicas = [...MUSICAS_DEMO];
-                renderizarFiltros();
-                renderizarMusicas();
-            } else {
-                demoBadge.classList.add("hidden");
-                await carregarMusicasDaApi(urlAtiva);
-            }
-
-            lucide.createIcons();
-        }
-
-        async function carregarMusicasDaApi(url) {
-            const carregando = document.getElementById("estadoCarregando");
-            const grid = document.getElementById("gridMusicas");
-            carregando.classList.remove("hidden");
-            grid.innerHTML = "";
-
-            try {
-                const resposta = await fetch(url);
-                if (!resposta.ok) throw new Error("Falha ao consultar API");
-                const dados = await resposta.json();
-
-                // Aceita tanto array direto quanto { data: [...] } ou { musicas: [...] }
-                const lista = Array.isArray(dados) ? dados : (dados.musicas || dados.data || []);
-                musicas = lista.map((item, idx) => ({
-                    id: item.id || `api-${idx}`,
-                    nome: item.nome || item.nomeMusica || "Sem título",
-                    categoria: item.categoria || item.momento || "Geral",
-                    tipo: item.tipo || item.tipoMusica || "Geral",
-                    idPartitura: item.idPartitura || "",
-                    idAudio: item.idAudio || "",
-                    demo: false
-                }));
-
-                renderizarFiltros();
-                renderizarMusicas();
-            } catch (erro) {
-                console.error(erro);
-                mostrarToast("Erro ao conectar com a API. Verifique a URL nas configurações.");
-                document.getElementById("contadorResultados").textContent = "Não foi possível carregar o acervo.";
-            } finally {
-                carregando.classList.add("hidden");
-            }
-        }
-
-        // =========================================================
-        // BUSCA E FILTROS
-        // =========================================================
-        function configurarEventosBusca() {
-            const input = document.getElementById("inputBusca");
-            const btnLimpar = document.getElementById("btnLimparBusca");
-
-            input.addEventListener("input", (e) => {
-                termoBusca = e.target.value.trim().toLowerCase();
-                btnLimpar.classList.toggle("hidden", termoBusca === "");
-                renderizarMusicas();
-            });
-
-            // Permite pressionar Enter no campo PIN
-            document.getElementById("inputPin").addEventListener("keydown", (e) => {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    validarPin();
-                }
-            });
-        }
-
-        function limparBusca() {
-            const input = document.getElementById("inputBusca");
-            input.value = "";
-            termoBusca = "";
-            document.getElementById("btnLimparBusca").classList.add("hidden");
-            renderizarMusicas();
-            input.focus();
-        }
-
-        function resetarFiltros() {
-            categoriaSelecionada = "Todas";
-            tipoSelecionado = "Todos";
-            limparBusca();
-            renderizarFiltros();
-            renderizarMusicas();
-        }
-
-        function obterCategoriasUnicas() {
-            const set = new Set(musicas.map(m => m.categoria).filter(Boolean));
-            return ["Todas", ...Array.from(set).sort()];
-        }
-
-        function obterTiposUnicos() {
-            const set = new Set(musicas.map(m => m.tipo).filter(Boolean));
-            return ["Todos", ...Array.from(set).sort()];
-        }
-
-        function renderizarFiltros() {
-            const containerCat = document.getElementById("filtroCategorias");
-            const containerTipo = document.getElementById("filtroTipos");
-
-            const categorias = obterCategoriasUnicas();
-            const tipos = obterTiposUnicos();
-
-            containerCat.innerHTML = categorias.map(cat => {
-                const ativa = cat === categoriaSelecionada;
-                const classes = ativa
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
-                return `<button onclick="selecionarCategoria('${escaparHtml(cat)}')" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${classes}">${escaparHtml(cat)}</button>`;
-            }).join("");
-
-            containerTipo.innerHTML = tipos.map(tipo => {
-                const ativa = tipo === tipoSelecionado;
-                const classes = ativa
-                    ? "bg-violet-600 text-white shadow-sm"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
-                return `<button onclick="selecionarTipo('${escaparHtml(tipo)}')" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${classes}">${escaparHtml(tipo)}</button>`;
-            }).join("");
-
-            // Atualiza datalists do formulário de Nova Música
-            document.getElementById("listaCategoriasDatalist").innerHTML = categorias
-                .filter(c => c !== "Todas")
-                .map(c => `<option value="${escaparHtml(c)}">`).join("");
-
-            document.getElementById("listaTiposDatalist").innerHTML = tipos
-                .filter(t => t !== "Todos")
-                .map(t => `<option value="${escaparHtml(t)}">`).join("");
-        }
-
-        function selecionarCategoria(cat) {
-            categoriaSelecionada = cat;
-            renderizarFiltros();
-            renderizarMusicas();
-        }
-
-        function selecionarTipo(tipo) {
-            tipoSelecionado = tipo;
-            renderizarFiltros();
-            renderizarMusicas();
-        }
-
-        // =========================================================
-        // RENDERIZAÇÃO DOS CARDS
-        // =========================================================
-        function renderizarMusicas() {
-            const filtradas = musicas.filter(m => {
-                const bateNome = m.nome.toLowerCase().includes(termoBusca);
-                const bateCat = categoriaSelecionada === "Todas" || m.categoria === categoriaSelecionada;
-                const bateTipo = tipoSelecionado === "Todos" || m.tipo === tipoSelecionado;
-                return bateNome && bateCat && bateTipo;
-            });
-
-            const grid = document.getElementById("gridMusicas");
-            const vazio = document.getElementById("estadoVazio");
-            const contador = document.getElementById("contadorResultados");
-            const btnReset = document.getElementById("btnResetFiltros");
-
-            const temFiltroAtivo = termoBusca !== "" || categoriaSelecionada !== "Todas" || tipoSelecionado !== "Todos";
-            btnReset.classList.toggle("hidden", !temFiltroAtivo);
-
-            contador.textContent = filtradas.length === 1
-                ? "1 música encontrada"
-                : `${filtradas.length} músicas encontradas`;
-
-            if (filtradas.length === 0) {
-                grid.innerHTML = "";
-                vazio.classList.remove("hidden");
-                lucide.createIcons();
-                return;
-            }
-
-            vazio.classList.add("hidden");
-
-            grid.innerHTML = filtradas.map(m => {
-                const temPartitura = m.demo || Boolean(m.idPartitura);
-                const temAudio = m.demo || Boolean(m.idAudio);
-
-                return `
-                <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-900/60 transition flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex items-start justify-between gap-2 mb-2.5">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug">${escaparHtml(m.nome)}</h3>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/50">
-                                <i data-lucide="tag" class="w-3 h-3"></i>
-                                ${escaparHtml(m.categoria)}
-                            </span>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300 border border-violet-100 dark:border-violet-900/50">
-                                <i data-lucide="disc-3" class="w-3 h-3"></i>
-                                ${escaparHtml(m.tipo)}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Ações do Card -->
-                    <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="abrirPartitura('${m.id}')" ${!temPartitura ? 'disabled' : ''} class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold transition ${temPartitura ? 'bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 text-slate-700 dark:text-slate-200' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-400 cursor-not-allowed'}">
-                                <i data-lucide="file-text" class="w-4 h-4"></i>
-                                <span>Partitura</span>
-                            </button>
-                            <button onclick="ouvirAudio('${m.id}')" ${!temAudio ? 'disabled' : ''} class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold transition ${temAudio ? 'bg-slate-100 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-800 dark:hover:bg-violet-950/60 dark:hover:text-violet-300 text-slate-700 dark:text-slate-200' : 'bg-slate-50 dark:bg-slate-800/40 text-slate-400 cursor-not-allowed'}">
-                                <i data-lucide="play-circle" class="w-4 h-4"></i>
-                                <span>Ouvir Áudio</span>
-                            </button>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <button onclick="compartilharWhatsApp('${m.id}')" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition">
-                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                                <span>WhatsApp</span>
-                            </button>
-                            <button onclick="copiarLinks('${m.id}')" title="Copiar links" class="flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copiar</span>
-                            </button>
-                        </div>
-                    </div>
-                </article>
-                `;
-            }).join("");
-
-            lucide.createIcons();
-        }
-
-        // =========================================================
-        // VISUALIZADOR DE PARTITURA
-        // =========================================================
-        function abrirPartitura(id) {
-            const musica = musicas.find(m => m.id === id);
-            if (!musica) return;
-
-            document.getElementById("partituraTitulo").textContent = musica.nome;
-            document.getElementById("partituraSubtitulo").textContent = `${musica.categoria} • ${musica.tipo}`;
-
-            const iframe = document.getElementById("partituraIframe");
-            const demoPreview = document.getElementById("partituraDemoPreview");
-            const linkExterno = document.getElementById("partituraLinkExterno");
-
-            if (musica.idPartitura) {
-                iframe.src = `https://drive.google.com/file/d/${musica.idPartitura}/preview`;
-                iframe.classList.remove("hidden");
-                demoPreview.classList.add("hidden");
-                linkExterno.href = `https://drive.google.com/file/d/${musica.idPartitura}/view`;
-                linkExterno.onclick = null;
-            } else {
-                iframe.src = "";
-                iframe.classList.add("hidden");
-                demoPreview.classList.remove("hidden");
-                document.getElementById("demoSheetTitle").textContent = musica.nome;
-                document.getElementById("demoSheetMeta").textContent = `${musica.tipo} • ${musica.categoria}`;
-                linkExterno.href = "#";
-                linkExterno.onclick = (e) => {
-                    e.preventDefault();
-                    mostrarToast("No modo real, este botão abre o PDF direto no Google Drive.");
-                };
-            }
-
-            document.getElementById("modalPartitura").classList.remove("hidden");
-            document.body.style.overflow = "hidden";
-            lucide.createIcons();
-        }
-
-        function fecharModalPartitura() {
-            document.getElementById("modalPartitura").classList.add("hidden");
-            document.getElementById("partituraIframe").src = "";
-            document.body.style.overflow = "";
-        }
-
-        // =========================================================
-        // PLAYER DE ÁUDIO NO RODAPÉ
-        // =========================================================
-        function ouvirAudio(id) {
-            const musica = musicas.find(m => m.id === id);
-            if (!musica) return;
-
-            const player = document.getElementById("playerRodape");
-            const driveContainer = document.getElementById("playerDriveContainer");
-            const driveIframe = document.getElementById("playerDriveIframe");
-            const demoContainer = document.getElementById("playerDemoContainer");
-
-            document.getElementById("playerTitulo").textContent = musica.nome;
-            document.getElementById("playerSubtitulo").textContent = `${musica.categoria} • ${musica.tipo}`;
-
-            pararSimulacaoDemo();
-
-            if (musica.idAudio) {
-                driveIframe.src = `https://drive.google.com/file/d/${musica.idAudio}/preview`;
-                driveContainer.classList.remove("hidden");
-                demoContainer.classList.add("hidden");
-            } else {
-                driveIframe.src = "";
-                driveContainer.classList.add("hidden");
-                demoContainer.classList.remove("hidden");
-                iniciarSimulacaoDemo();
-            }
-
-            player.classList.remove("hidden");
-            lucide.createIcons();
-        }
-
-        function fecharPlayer() {
-            pararSimulacaoDemo();
-            document.getElementById("playerDriveIframe").src = "";
-            document.getElementById("playerRodape").classList.add("hidden");
-        }
-
-        function iniciarSimulacaoDemo() {
-            progressoDemo = 0;
-            tocandoDemo = true;
-            atualizarVisualDemo();
-            intervaloDemo = setInterval(() => {
-                if (!tocandoDemo) return;
-                progressoDemo += 0.5;
-                if (progressoDemo >= 100) progressoDemo = 0;
-                atualizarVisualDemo();
-            }, 1000);
-        }
-
-        function pararSimulacaoDemo() {
-            if (intervaloDemo) clearInterval(intervaloDemo);
-            intervaloDemo = null;
-            tocandoDemo = false;
-        }
-
-        function alternarPlayDemo() {
-            tocandoDemo = !tocandoDemo;
-            atualizarVisualDemo();
-        }
-
-        function pularProgressoDemo(event) {
-            const rect = event.currentTarget.getBoundingClientRect();
-            const percentual = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-            progressoDemo = percentual;
-            atualizarVisualDemo();
-        }
-
-        function atualizarVisualDemo() {
-            document.getElementById("barraProgressoDemo").style.width = `${progressoDemo}%`;
-            const segundosTotais = Math.floor((progressoDemo / 100) * 200); // 3:20 = 200s
-            const min = Math.floor(segundosTotais / 60);
-            const seg = String(segundosTotais % 60).padStart(2, "0");
-            document.getElementById("tempoAtualDemo").textContent = `${min}:${seg}`;
-
-            const btn = document.getElementById("btnPlayPauseDemo");
-            btn.innerHTML = tocandoDemo
-                ? '<i data-lucide="pause" class="w-4 h-4"></i>'
-                : '<i data-lucide="play" class="w-4 h-4"></i>';
-            lucide.createIcons();
-        }
-
-        // =========================================================
-        // COMPARTILHAMENTO (WHATSAPP E COPIAR)
-        // =========================================================
-        function montarMensagemCompartilhamento(musica) {
-            const linkPartitura = musica.idPartitura
-                ? `https://drive.google.com/file/d/${musica.idPartitura}/view`
-                : "https://drive.google.com/file/d/EXEMPLO_PARTITURA/view";
-            const linkAudio = musica.idAudio
-                ? `https://drive.google.com/file/d/${musica.idAudio}/view`
-                : "https://drive.google.com/file/d/EXEMPLO_AUDIO/view";
-
-            let texto = `🎵 *${musica.nome}*\n`;
-            texto += `📂 Categoria: ${musica.categoria}\n`;
-            texto += `🎸 Tipo: ${musica.tipo}\n\n`;
-            if (musica.demo || musica.idPartitura) {
-                texto += `📄 *Partitura:* ${linkPartitura}\n`;
-            }
-            if (musica.demo || musica.idAudio) {
-                texto += `🎧 *Áudio:* ${linkAudio}`;
-            }
-            return texto;
-        }
-
-        function compartilharWhatsApp(id) {
-            const musica = musicas.find(m => m.id === id);
-            if (!musica) return;
-            const mensagem = montarMensagemCompartilhamento(musica);
-            const url = `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
-            window.open(url, "_blank", "noopener,noreferrer");
-        }
-
-        function copiarLinks(id) {
-            const musica = musicas.find(m => m.id === id);
-            if (!musica) return;
-            const mensagem = montarMensagemCompartilhamento(musica);
-
-            // Usa execCommand('copy') para máxima compatibilidade em iframes e mobile
-            const textarea = document.createElement("textarea");
-            textarea.value = mensagem;
-            textarea.style.position = "fixed";
-            textarea.style.opacity = "0";
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand("copy");
-                mostrarToast("Links copiados para a área de transferência!");
-            } catch (err) {
-                mostrarToast("Não foi possível copiar automaticamente.");
-            } finally {
-                document.body.removeChild(textarea);
-            }
-        }
-
-        // =========================================================
-        // CADASTRO DE NOVA MÚSICA (COM PIN E BASE64)
-        // =========================================================
-        function abrirModalNovaMusica() {
-            document.getElementById("modalNovaMusica").classList.remove("hidden");
-            document.getElementById("etapaPin").classList.remove("hidden");
-            document.getElementById("formNovaMusica").classList.add("hidden");
-            document.getElementById("inputPin").value = "";
-            document.getElementById("erroPin").classList.add("hidden");
-            document.getElementById("dicaPinDemo").classList.toggle("hidden", !estaEmModoDemo());
-            setTimeout(() => document.getElementById("inputPin").focus(), 100);
-            lucide.createIcons();
-        }
-
-        function fecharModalNovaMusica() {
-            document.getElementById("modalNovaMusica").classList.add("hidden");
-            document.getElementById("formNovaMusica").reset();
-        }
-
-        function validarPin() {
-            const pinDigitado = document.getElementById("inputPin").value.trim();
-            const erroPin = document.getElementById("erroPin");
-
-            if (!pinDigitado) {
-                erroPin.textContent = "Digite o PIN para continuar.";
-                erroPin.classList.remove("hidden");
-                return;
-            }
-
-            if (estaEmModoDemo() && pinDigitado !== PIN_PADRAO_DEMO) {
-                erroPin.textContent = "PIN incorreto. No modo demo, use 1234.";
-                erroPin.classList.remove("hidden");
-                return;
-            }
-
-            // No modo real, o PIN será enviado junto no POST para validação no Apps Script
-            pinValidado = pinDigitado;
-            erroPin.classList.add("hidden");
-            document.getElementById("etapaPin").classList.add("hidden");
-            document.getElementById("formNovaMusica").classList.remove("hidden");
-        }
-
-        function arquivoParaBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const resultado = reader.result.split(",")[1];
-                    resolve({
-                        nomeArquivo: file.name,
-                        mimeType: file.type || "application/octet-stream",
-                        base64: resultado
-                    });
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function salvarNovaMusica(event) {
-            event.preventDefault();
-
-            const nome = document.getElementById("campoNome").value.trim();
-            const categoria = document.getElementById("campoCategoria").value.trim();
-            const tipo = document.getElementById("campoTipo").value.trim();
-            const arqPartitura = document.getElementById("campoPartitura").files[0];
-            const arqAudio = document.getElementById("campoAudio").files[0];
-
-            const btn = document.getElementById("btnSalvarMusica");
-            btn.disabled = true;
-            btn.innerHTML = `<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Enviando...</span>`;
-
-            try {
-                if (estaEmModoDemo()) {
-                    // Simula um breve delay e adiciona localmente
-                    await new Promise(r => setTimeout(r, 400));
-                    const nova = {
-                        id: `demo-${Date.now()}`,
-                        nome,
-                        categoria,
-                        tipo,
-                        idPartitura: "",
-                        idAudio: "",
-                        demo: true
-                    };
-                    musicas.unshift(nova);
-                    renderizarFiltros();
-                    renderizarMusicas();
-                    fecharModalNovaMusica();
-                    mostrarToast("Música adicionada ao acervo (Modo Demo)!");
-                } else {
-                    // Converte arquivos para Base64 e envia para o Apps Script
-                    const payload = {
-                        pin: pinValidado,
-                        nome,
-                        categoria,
-                        tipo,
-                        partitura: arqPartitura ? await arquivoParaBase64(arqPartitura) : null,
-                        audio: arqAudio ? await arquivoParaBase64(arqAudio) : null
-                    };
-
-                    const resposta = await fetch(obterApiUrlAtiva(), {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const resultado = await resposta.json();
-                    if (resultado.erro || resultado.status === "erro") {
-                        throw new Error(resultado.erro || resultado.mensagem || "Erro ao salvar.");
-                    }
-
-                    fecharModalNovaMusica();
-                    mostrarToast("Música salva no Google Drive com sucesso!");
-                    await carregarMusicasDaApi(obterApiUrlAtiva());
-                }
-            } catch (erro) {
-                console.error(erro);
-                mostrarToast(erro.message || "Erro ao enviar música. Tente novamente.");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<span>Salvar no Acervo</span>`;
-            }
-        }
-
-        // =========================================================
-        // CONFIGURAÇÕES (API_URL NO LOCALSTORAGE)
-        // =========================================================
-        function abrirModalConfig() {
-            document.getElementById("inputApiUrl").value = obterApiUrlAtiva();
-            document.getElementById("modalConfig").classList.remove("hidden");
-            lucide.createIcons();
-        }
-
-        function fecharModalConfig() {
-            document.getElementById("modalConfig").classList.add("hidden");
-        }
-
-        function salvarConfigApi() {
-            const url = document.getElementById("inputApiUrl").value.trim();
-            localStorage.setItem("acervo_api_url", url);
-            fecharModalConfig();
-            mostrarToast(url ? "Conexão salva! Carregando dados..." : "Modo Demonstração ativado.");
-            inicializarApp();
-        }
-
-        function limparConfigApi() {
-            localStorage.setItem("acervo_api_url", "");
-            document.getElementById("inputApiUrl").value = "";
-            fecharModalConfig();
-            mostrarToast("Modo Demonstração ativado.");
-            inicializarApp();
-        }
-
-        // =========================================================
-        // UTILITÁRIOS
-        // =========================================================
-        let timerToast = null;
-        function mostrarToast(mensagem) {
-            const toast = document.getElementById("toast");
-            document.getElementById("toastMensagem").textContent = mensagem;
-            toast.classList.remove("hidden");
-            lucide.createIcons();
-
-            if (timerToast) clearTimeout(timerToast);
-            timerToast = setTimeout(() => {
-                toast.classList.add("hidden");
-            }, 3200);
-        }
-
-        function escaparHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        // Inicia a aplicação ao carregar a página
-        window.addEventListener("DOMContentLoaded", inicializarApp);
-    </script>
-</body>
-</html>
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
