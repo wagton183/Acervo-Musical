@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Acervo Musical" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,9 +29,6 @@
     };
   </script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -45,8 +41,10 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="music" class="w-5 h-5"></i>
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+          </svg>
         </div>
         <div>
           <h1 class="font-bold text-lg leading-tight">Acervo Musical</h1>
@@ -56,16 +54,30 @@
 
       <div class="flex items-center gap-2">
         <button onclick="carregarAcervo()" title="Atualizar lista" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
-          <i data-lucide="refresh-cw" id="iconRefresh" class="w-4 h-4"></i>
+          <svg id="iconRefresh" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5"/>
+          </svg>
         </button>
+
         <button onclick="alternarTema()" title="Alternar tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
-          <i data-lucide="moon" id="iconTema" class="w-4 h-4"></i>
+          <svg id="iconLua" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+          </svg>
+          <svg id="iconSol" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
         </button>
+
         <button onclick="abrirModalConfig()" title="Configurações da API" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
-          <i data-lucide="settings" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
         </button>
+
         <button onclick="abrirModalCadastro()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+          </svg>
           <span class="hidden sm:inline">Nova Música</span>
         </button>
       </div>
@@ -74,7 +86,9 @@
     <!-- Barra de Busca e Filtros -->
     <div class="max-w-5xl mx-auto px-4 pb-3 space-y-2.5">
       <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/>
+        </svg>
         <input
           id="inputBusca"
           type="text"
@@ -83,31 +97,32 @@
           class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm transition"
         />
         <button id="btnLimparBusca" onclick="limparBusca()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
 
-      <!-- Pílulas de Categoria / Momento -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="filtrosCategoria"></div>
-
-      <!-- Pílulas de Tipo -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="filtrosTipo"></div>
     </div>
   </header>
 
   <!-- Conteúdo Principal -->
   <main class="max-w-5xl mx-auto px-4 pt-5">
-    <!-- Banner de Erro de Conexão -->
+    <!-- Banner de Erro -->
     <div id="bannerErro" class="hidden mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-sm flex items-start gap-3">
-      <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+      <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 8v4m0 4h.01"/>
+      </svg>
       <div class="flex-1">
         <p class="font-semibold">Não foi possível conectar ao Google Apps Script</p>
-        <p id="textoErro" class="text-xs mt-1 opacity-90"></p>
+        <p id="textoErro" class="text-xs mt-1 opacity-90 break-words"></p>
       </div>
       <button onclick="abrirModalConfig()" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium shrink-0">Revisar URL</button>
     </div>
 
-    <!-- Estado de Carregamento -->
+    <!-- Carregamento -->
     <div id="estadoLoading" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       <div class="h-32 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
       <div class="h-32 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
@@ -121,14 +136,16 @@
     <!-- Estado Vazio -->
     <div id="estadoVazio" class="hidden text-center py-16 px-4">
       <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-        <i data-lucide="music-2" class="w-8 h-8"></i>
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+        </svg>
       </div>
       <h2 class="font-semibold text-base">Nenhuma música encontrada</h2>
-      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tente limpar os filtros ou cadastre uma nova música no botão "+ Nova Música".</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sua planilha ainda está vazia ou nenhum item bateu com o filtro. Clique em <strong>+ Nova Música</strong> para cadastrar a primeira.</p>
     </div>
   </main>
 
-  <!-- Player de Áudio Fixo no Rodapé -->
+  <!-- Player de Áudio no Rodapé -->
   <div id="playerBar" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-2xl">
     <div class="max-w-5xl mx-auto px-4 py-2.5">
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -137,11 +154,13 @@
           <p id="playerTitulo" class="text-sm font-semibold truncate"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <a id="playerLinkExterno" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir
+          <a id="playerLinkExterno" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Abrir no Drive ↗
           </a>
           <button onclick="fecharPlayer()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-            <i data-lucide="x" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -158,11 +177,13 @@
           <p id="modalPartituraSub" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="modalPartituraLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Abrir / Baixar
+          <a id="modalPartituraLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+            Abrir / Baixar ↗
           </a>
           <button onclick="fecharModalPartitura()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
-            <i data-lucide="x" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -172,16 +193,15 @@
     </div>
   </div>
 
-  <!-- Modal Cadastro de Nova Música -->
+  <!-- Modal Cadastro -->
   <div id="modalCadastro" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="upload-cloud" class="w-5 h-5 text-brand-600"></i>
-          Cadastrar Nova Música
-        </h3>
+        <h3 class="font-bold text-base">Cadastrar Nova Música</h3>
         <button onclick="fecharModalCadastro()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
 
@@ -194,7 +214,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Categoria / Momento *</label>
-            <input id="cadCategoria" list="sugestoesCategorias" required placeholder="Ex: Entrada, Salmo, Comunhão..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
+            <input id="cadCategoria" list="sugestoesCategorias" required placeholder="Ex: Entrada, Salmo..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
             <datalist id="sugestoesCategorias">
               <option value="Entrada / Abertura"></option>
               <option value="Ato Penitencial"></option>
@@ -230,16 +250,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <i data-lucide="file-text" class="w-4 h-4 text-brand-600"></i> Partitura (PDF / Imagem)
-            </label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Partitura (PDF / Imagem)</label>
             <input id="cadPartitura" type="file" accept=".pdf,image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 dark:file:bg-brand-900/40 dark:file:text-brand-300" />
           </div>
 
           <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <i data-lucide="headphones" class="w-4 h-4 text-emerald-600"></i> Áudio (MP3 / M4A / WAV)
-            </label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Áudio (MP3 / M4A / WAV)</label>
             <input id="cadAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-900/40 dark:file:text-emerald-300" />
           </div>
         </div>
@@ -253,9 +269,8 @@
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="fecharModalCadastro()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Cancelar</button>
-          <button id="btnSalvarMusica" type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60">
-            <i data-lucide="save" class="w-4 h-4"></i>
-            <span>Salvar no Drive</span>
+          <button id="btnSalvarMusica" type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-60">
+            Salvar no Drive
           </button>
         </div>
       </form>
@@ -266,19 +281,18 @@
   <div id="modalConfig" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="settings" class="w-5 h-5 text-brand-600"></i>
-          Configuração da API
-        </h3>
+        <h3 class="font-bold text-base">Configuração da API</h3>
         <button onclick="fecharModalConfig()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
       <div class="p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">URL do Google Apps Script (/exec)</label>
           <input id="inputApiUrl" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-xs font-mono" />
-          <p class="text-[11px] text-slate-500 mt-1.5">A URL oficial já vem configurada por padrão. Só altere se você fizer uma nova implantação no Apps Script.</p>
+          <p class="text-[11px] text-slate-500 mt-1.5">A URL oficial já vem gravada no código. Só altere se criar uma nova implantação no Apps Script.</p>
         </div>
         <div class="flex items-center justify-between pt-2">
           <button onclick="restaurarUrlPadrao()" class="text-xs text-brand-600 hover:underline font-medium">Restaurar padrão</button>
@@ -291,49 +305,38 @@
     </div>
   </div>
 
-  <!-- Toast de Notificação -->
-  <div id="toast" class="hidden fixed top-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white"></div>
 
   <script>
-    // =========================================================================
-    // URL OFICIAL DO SEU GOOGLE APPS SCRIPT (já fixada para todos os usuários)
-    // =========================================================================
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwUOLfpI-4A-GOekPdtWK8HaQs8qpm6kOWDujMvGGyrtytFF1NhhiThZRqAy5XVUCOM2Q/exec';
 
     let apiUrl = localStorage.getItem('acervo_api_url') || DEFAULT_API_URL;
     let musicas = [];
+    let categoriasDisponiveis = ['Todas'];
+    let tiposDisponiveis = ['Todos'];
     let categoriaAtiva = 'Todas';
     let tipoAtivo = 'Todos';
 
-    // Inicialização
     document.addEventListener('DOMContentLoaded', () => {
-      aplicarTemaSalvo();
-      lucide.createIcons();
+      try { aplicarTemaSalvo(); } catch (e) { console.error(e); }
       carregarAcervo();
     });
 
-    // Tema Claro / Escuro
     function aplicarTemaSalvo() {
-      const tema = localStorage.getItem('acervo_tema') || 'light';
-      document.documentElement.classList.toggle('dark', tema === 'dark');
-      atualizarIconeTema();
+      const isDark = localStorage.getItem('acervo_tema') === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('iconLua').classList.toggle('hidden', isDark);
+      document.getElementById('iconSol').classList.toggle('hidden', !isDark);
     }
 
     function alternarTema() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('acervo_tema', isDark ? 'dark' : 'light');
-      atualizarIconeTema();
+      document.getElementById('iconLua').classList.toggle('hidden', isDark);
+      document.getElementById('iconSol').classList.toggle('hidden', !isDark);
     }
 
-    function atualizarIconeTema() {
-      const icon = document.getElementById('iconTema');
-      if (!icon) return;
-      const isDark = document.documentElement.classList.contains('dark');
-      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-      lucide.createIcons();
-    }
-
-    // Toast
     function mostrarToast(msg, tipo = 'ok') {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -344,7 +347,6 @@
       setTimeout(() => toast.classList.add('hidden'), 3500);
     }
 
-    // Carregar músicas da planilha (GET)
     async function carregarAcervo() {
       const loading = document.getElementById('estadoLoading');
       const lista = document.getElementById('listaMusicas');
@@ -360,8 +362,13 @@
 
       try {
         const res = await fetch(apiUrl, { method: 'GET', redirect: 'follow' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const texto = await res.text();
+        let data;
+        try {
+          data = JSON.parse(texto);
+        } catch {
+          throw new Error('O Google retornou uma página HTML em vez de JSON. Confira se a implantação do Apps Script está como "Quem pode acessar: Qualquer pessoa".');
+        }
 
         if (!data.ok) throw new Error(data.error || 'Resposta inválida do servidor.');
 
@@ -370,8 +377,7 @@
         renderizarLista();
       } catch (err) {
         console.error(err);
-        document.getElementById('textoErro').textContent =
-          `Detalhe: ${err.message}. Verifique se a implantação no Apps Script está publicada para "Qualquer pessoa" e se a URL está correta.`;
+        document.getElementById('textoErro').textContent = err.message;
         bannerErro.classList.remove('hidden');
         document.getElementById('contadorMusicas').textContent = 'Erro de conexão';
       } finally {
@@ -380,17 +386,15 @@
       }
     }
 
-    // Montar pílulas de filtro dinamicamente
     function montarFiltros() {
-      const categorias = ['Todas', ...new Set(musicas.map(m => m.categoria).filter(Boolean))].sort((a, b) => a === 'Todas' ? -1 : a.localeCompare(b));
-      const tipos = ['Todos', ...new Set(musicas.map(m => m.tipo).filter(Boolean))].sort((a, b) => a === 'Todos' ? -1 : a.localeCompare(b));
+      categoriasDisponiveis = ['Todas', ...new Set(musicas.map(m => m.categoria).filter(Boolean))].sort((a, b) => a === 'Todas' ? -1 : a.localeCompare(b));
+      tiposDisponiveis = ['Todos', ...new Set(musicas.map(m => m.tipo).filter(Boolean))].sort((a, b) => a === 'Todos' ? -1 : a.localeCompare(b));
 
-      if (!categorias.includes(categoriaAtiva)) categoriaAtiva = 'Todas';
-      if (!tipos.includes(tipoAtivo)) tipoAtivo = 'Todos';
+      if (!categoriasDisponiveis.includes(categoriaAtiva)) categoriaAtiva = 'Todas';
+      if (!tiposDisponiveis.includes(tipoAtivo)) tipoAtivo = 'Todos';
 
-      const divCat = document.getElementById('filtrosCategoria');
-      divCat.innerHTML = categorias.map(cat => `
-        <button onclick="selecionarCategoria('${escaparAspas(cat)}')"
+      document.getElementById('filtrosCategoria').innerHTML = categoriasDisponiveis.map((cat, idx) => `
+        <button onclick="selecionarCategoriaIdx(${idx})"
           class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
             categoriaAtiva === cat
               ? 'bg-brand-600 text-white shadow-sm'
@@ -400,9 +404,8 @@
         </button>
       `).join('');
 
-      const divTipo = document.getElementById('filtrosTipo');
-      divTipo.innerHTML = tipos.map(tipo => `
-        <button onclick="selecionarTipo('${escaparAspas(tipo)}')"
+      document.getElementById('filtrosTipo').innerHTML = tiposDisponiveis.map((tipo, idx) => `
+        <button onclick="selecionarTipoIdx(${idx})"
           class="px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition border ${
             tipoAtivo === tipo
               ? 'bg-slate-800 text-white border-slate-800 dark:bg-white dark:text-slate-900 dark:border-white'
@@ -413,14 +416,14 @@
       `).join('');
     }
 
-    function selecionarCategoria(cat) {
-      categoriaAtiva = cat;
+    function selecionarCategoriaIdx(idx) {
+      categoriaAtiva = categoriasDisponiveis[idx] || 'Todas';
       montarFiltros();
       renderizarLista();
     }
 
-    function selecionarTipo(tipo) {
-      tipoAtivo = tipo;
+    function selecionarTipoIdx(idx) {
+      tipoAtivo = tiposDisponiveis[idx] || 'Todos';
       montarFiltros();
       renderizarLista();
     }
@@ -430,7 +433,6 @@
       renderizarLista();
     }
 
-    // Renderizar cards de música
     function renderizarLista() {
       const busca = document.getElementById('inputBusca').value.trim().toLowerCase();
       document.getElementById('btnLimparBusca').classList.toggle('hidden', !busca);
@@ -446,7 +448,7 @@
       });
 
       document.getElementById('contadorMusicas').textContent =
-        `${filtradas.length} ${filtradas.length === 1 ? 'música' : 'músicas'} ${musicas.length !== filtradas.length ? `de ${musicas.length}` : ''}`;
+        `${filtradas.length} ${filtradas.length === 1 ? 'música' : 'músicas'}${musicas.length !== filtradas.length ? ` de ${musicas.length}` : ''}`;
 
       const lista = document.getElementById('listaMusicas');
       const vazio = document.getElementById('estadoVazio');
@@ -461,6 +463,7 @@
       lista.classList.remove('hidden');
 
       lista.innerHTML = filtradas.map(m => {
+        const idxGlobal = musicas.indexOf(m);
         const temPartitura = Boolean(m.partituraUrl);
         const temAudio = Boolean(m.audioUrl);
 
@@ -478,47 +481,56 @@
                   </span>
                 </div>
               </div>
-              <button onclick="excluirMusica('${escaparAspas(m.id)}', '${escaparAspas(m.nome)}')" title="Excluir música"
+              <button onclick="excluirMusicaIdx(${idxGlobal})" title="Excluir música"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition shrink-0">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
               </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               ${temPartitura ? `
-                <button onclick="abrirPartitura('${escaparAspas(m.nome)}', '${escaparAspas(m.categoria)}', '${escaparAspas(m.partituraUrl)}')"
+                <button onclick="abrirPartituraIdx(${idxGlobal})"
                   class="flex-1 min-w-[110px] py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Partitura
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/>
+                  </svg>
+                  Partitura
                 </button>
               ` : ''}
 
               ${temAudio ? `
-                <button onclick="tocarAudio('${escaparAspas(m.nome)}', '${escaparAspas(m.audioUrl)}')"
+                <button onclick="tocarAudioIdx(${idxGlobal})"
                   class="flex-1 min-w-[100px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="play" class="w-3.5 h-3.5"></i> Ouvir Áudio
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                  Ouvir Áudio
                 </button>
               ` : ''}
 
-              <button onclick="compartilharWhatsApp('${escaparAspas(m.id)}')"
+              <button onclick="compartilharWhatsAppIdx(${idxGlobal})"
                 class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-green-100 text-slate-700 hover:text-green-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-green-900/40 dark:hover:text-green-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
                 title="Enviar no WhatsApp">
-                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+                </svg>
                 <span class="${(!temPartitura && !temAudio) ? '' : 'hidden sm:inline'}">WhatsApp</span>
               </button>
             </div>
           </article>
         `;
       }).join('');
-
-      lucide.createIcons();
     }
 
-    // Visualizar Partitura
-    function abrirPartitura(nome, categoria, url) {
-      document.getElementById('modalPartituraTitulo').textContent = nome;
-      document.getElementById('modalPartituraSub').textContent = categoria || '';
-      document.getElementById('iframePartitura').src = url;
-      document.getElementById('modalPartituraLink').href = url.replace('/preview', '/view');
+    function abrirPartituraIdx(idx) {
+      const m = musicas[idx];
+      if (!m || !m.partituraUrl) return;
+      document.getElementById('modalPartituraTitulo').textContent = m.nome;
+      document.getElementById('modalPartituraSub').textContent = m.categoria || '';
+      document.getElementById('iframePartitura').src = m.partituraUrl;
+      document.getElementById('modalPartituraLink').href = m.partituraUrl.replace('/preview', '/view');
       document.getElementById('modalPartitura').classList.remove('hidden');
     }
 
@@ -527,13 +539,13 @@
       document.getElementById('iframePartitura').src = '';
     }
 
-    // Tocar Áudio
-    function tocarAudio(nome, url) {
-      document.getElementById('playerTitulo').textContent = nome;
-      document.getElementById('playerIframe').src = url;
-      document.getElementById('playerLinkExterno').href = url.replace('/preview', '/view');
+    function tocarAudioIdx(idx) {
+      const m = musicas[idx];
+      if (!m || !m.audioUrl) return;
+      document.getElementById('playerTitulo').textContent = m.nome;
+      document.getElementById('playerIframe').src = m.audioUrl;
+      document.getElementById('playerLinkExterno').href = m.audioUrl.replace('/preview', '/view');
       document.getElementById('playerBar').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function fecharPlayer() {
@@ -541,26 +553,20 @@
       document.getElementById('playerIframe').src = '';
     }
 
-    // Compartilhar no WhatsApp
-    function compartilharWhatsApp(id) {
-      const m = musicas.find(x => x.id === id);
+    function compartilharWhatsAppIdx(idx) {
+      const m = musicas[idx];
       if (!m) return;
-
       let texto = `🎵 *${m.nome}*\n`;
       if (m.categoria) texto += `📂 Categoria: ${m.categoria}\n`;
       if (m.partituraUrl) texto += `\n📄 *Partitura:*\n${m.partituraUrl.replace('/preview', '/view')}\n`;
       if (m.audioUrl) texto += `\n🎧 *Áudio:*\n${m.audioUrl.replace('/preview', '/view')}\n`;
-
-      const urlWa = `https://wa.me/?text=${encodeURIComponent(texto.trim())}`;
-      window.open(urlWa, '_blank', 'noopener');
+      window.open(`https://wa.me/?text=${encodeURIComponent(texto.trim())}`, '_blank', 'noopener');
     }
 
-    // Cadastro de Nova Música (POST em text/plain para evitar bloqueio de CORS)
     function abrirModalCadastro() {
       document.getElementById('formCadastro').reset();
       document.getElementById('statusCadastro').classList.add('hidden');
       document.getElementById('modalCadastro').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function fecharModalCadastro() {
@@ -572,10 +578,9 @@
         const reader = new FileReader();
         reader.onload = () => {
           const result = String(reader.result || '');
-          const base64 = result.includes(',') ? result.split(',')[1] : result;
-          resolve(base64);
+          resolve(result.includes(',') ? result.split(',')[1] : result);
         };
-        reader.onerror = () => reject(new Error('Falha ao ler arquivo local.'));
+        reader.onerror = () => reject(new Error('Falha ao ler o arquivo.'));
         reader.readAsDataURL(file);
       });
     }
@@ -593,11 +598,10 @@
       const fileAudio = document.getElementById('cadAudio').files[0];
 
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Enviando...</span>`;
-      lucide.createIcons();
+      btn.textContent = 'Enviando...';
 
       statusBox.className = 'text-xs p-3 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300';
-      statusBox.textContent = 'Preparando arquivos e enviando para o Google Drive...';
+      statusBox.textContent = 'Subindo arquivos para o Google Drive (pode levar alguns segundos)...';
       statusBox.classList.remove('hidden');
 
       try {
@@ -619,3 +623,99 @@
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const texto = await res.text();
+        let data;
+        try {
+          data = JSON.parse(texto);
+        } catch {
+          throw new Error('O Google Apps Script não respondeu em JSON. Verifique a implantação (Quem pode acessar: Qualquer pessoa).');
+        }
+
+        if (!data.ok) throw new Error(data.error || 'Erro desconhecido no Apps Script.');
+
+        if (data.item) {
+          musicas.unshift(data.item);
+          montarFiltros();
+          renderizarLista();
+        } else {
+          await carregarAcervo();
+        }
+
+        fecharModalCadastro();
+        mostrarToast('Música salva no Drive e na planilha!');
+      } catch (err) {
+        console.error(err);
+        statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300';
+        statusBox.textContent = `Erro ao salvar: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar no Drive';
+      }
+    }
+
+    async function excluirMusicaIdx(idx) {
+      const m = musicas[idx];
+      if (!m) return;
+      const pin = prompt(`Para excluir "${m.nome}" da planilha e mover os arquivos para a lixeira do Drive, digite o PIN:`);
+      if (!pin) return;
+
+      try {
+        mostrarToast('Excluindo música...', 'ok');
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', id: m.id, pin: pin.trim() })
+        });
+
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Não foi possível excluir.');
+
+        musicas.splice(idx, 1);
+        montarFiltros();
+        renderizarLista();
+        mostrarToast('Música excluída com sucesso!');
+      } catch (err) {
+        mostrarToast(`Erro: ${err.message}`, 'erro');
+      }
+    }
+
+    function abrirModalConfig() {
+      document.getElementById('inputApiUrl').value = apiUrl;
+      document.getElementById('modalConfig').classList.remove('hidden');
+    }
+
+    function fecharModalConfig() {
+      document.getElementById('modalConfig').classList.add('hidden');
+    }
+
+    function restaurarUrlPadrao() {
+      document.getElementById('inputApiUrl').value = DEFAULT_API_URL;
+    }
+
+    function salvarConfig() {
+      const novaUrl = document.getElementById('inputApiUrl').value.trim();
+      if (!novaUrl.startsWith('http')) {
+        mostrarToast('Informe uma URL válida terminando em /exec', 'erro');
+        return;
+      }
+      apiUrl = novaUrl;
+      localStorage.setItem('acervo_api_url', apiUrl);
+      fecharModalConfig();
+      carregarAcervo();
+      mostrarToast('URL salva! Atualizando acervo...');
+    }
+
+    function escaparHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
