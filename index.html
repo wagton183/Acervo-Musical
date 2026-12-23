@@ -280,28 +280,53 @@
     </div>
   </div>
 
-  <!-- Modal Configurações -->
+  <!-- Modal Configurações (Protegido por PIN) -->
   <div id="modalConfig" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base">Configuração da API</h3>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path stroke-linecap="round" d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <h3 class="font-bold text-base">Configuração da API</h3>
+        </div>
         <button onclick="fecharModalConfig()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
-      <div class="p-5 space-y-4">
+
+      <!-- Etapa 1: Solicitação do PIN -->
+      <form id="configBloqueada" onsubmit="desbloquearConfig(event)" class="p-5 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Área restrita ao administrador. Digite o PIN para visualizar ou alterar o link da API.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">PIN de Administrador *</label>
+          <input id="inputConfigPin" type="password" inputmode="numeric" required placeholder="Digite o PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
+        </div>
+        <div id="statusConfigPin" class="hidden text-xs p-3 rounded-xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="fecharModalConfig()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Cancelar</button>
+          <button id="btnDesbloquearConfig" type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-60">
+            Desbloquear
+          </button>
+        </div>
+      </form>
+
+      <!-- Etapa 2: Edição da API (liberada após PIN válido) -->
+      <div id="configDesbloqueada" class="hidden p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">URL do Google Apps Script (/exec)</label>
           <input id="inputApiUrl" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-xs font-mono" />
           <p class="text-[11px] text-slate-500 mt-1.5">A URL oficial já vem gravada no código. Só altere se criar uma nova implantação no Apps Script.</p>
         </div>
         <div class="flex items-center justify-between pt-2">
-          <button onclick="restaurarUrlPadrao()" class="text-xs text-brand-600 hover:underline font-medium">Restaurar padrão</button>
+          <button type="button" onclick="restaurarUrlPadrao()" class="text-xs text-brand-600 hover:underline font-medium">Restaurar padrão</button>
           <div class="flex gap-2">
-            <button onclick="fecharModalConfig()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Fechar</button>
-            <button onclick="salvarConfig()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Salvar e Testar</button>
+            <button type="button" onclick="fecharModalConfig()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Fechar</button>
+            <button type="button" onclick="salvarConfig()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Salvar e Testar</button>
           </div>
         </div>
       </div>
@@ -315,6 +340,7 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwUOLfpI-4A-GOekPdtWK8HaQs8qpm6kOWDujMvGGyrtytFF1NhhiThZRqAy5XVUCOM2Q/exec';
 
     let apiUrl = localStorage.getItem('acervo_api_url') || DEFAULT_API_URL;
+    let configDesbloqueada = false;
     let musicas = [];
     let categoriasDisponiveis = ['Todas'];
     let tiposDisponiveis = ['Todos'];
@@ -686,20 +712,94 @@
       }
     }
 
+    // Configurações da API com validação do PIN no Apps Script
     function abrirModalConfig() {
-      document.getElementById('inputApiUrl').value = apiUrl;
+      configDesbloqueada = false;
+      document.getElementById('configBloqueada').classList.remove('hidden');
+      document.getElementById('configDesbloqueada').classList.add('hidden');
+      document.getElementById('inputConfigPin').value = '';
+      document.getElementById('statusConfigPin').classList.add('hidden');
       document.getElementById('modalConfig').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputConfigPin').focus(), 50);
     }
 
     function fecharModalConfig() {
+      configDesbloqueada = false;
+      document.getElementById('inputConfigPin').value = '';
       document.getElementById('modalConfig').classList.add('hidden');
     }
 
+    async function validarPinNoServidor(pin) {
+      const testarEm = async (url) => {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: JSON.stringify({ action: 'verify_pin', pin: String(pin).trim() })
+        });
+        const texto = await res.text();
+        let data;
+        try {
+          data = JSON.parse(texto);
+        } catch {
+          throw new Error('Não foi possível validar o PIN no servidor.');
+        }
+
+        if (data.ok === true) return true;
+        if (data.error === 'PIN incorreto.') return false;
+        if (data.error && data.error.toLowerCase().includes('nome da música')) return true;
+        throw new Error(data.error || 'Erro ao validar PIN.');
+      };
+
+      try {
+        return await testarEm(apiUrl);
+      } catch (err) {
+        if (apiUrl !== DEFAULT_API_URL) {
+          return await testarEm(DEFAULT_API_URL);
+        }
+        throw err;
+      }
+    }
+
+    async function desbloquearConfig(e) {
+      e.preventDefault();
+      const pin = document.getElementById('inputConfigPin').value.trim();
+      const btn = document.getElementById('btnDesbloquearConfig');
+      const status = document.getElementById('statusConfigPin');
+
+      status.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      try {
+        const valido = await validarPinNoServidor(pin);
+        if (!valido) {
+          status.textContent = 'PIN incorreto. Tente novamente.';
+          status.classList.remove('hidden');
+          document.getElementById('inputConfigPin').select();
+          return;
+        }
+
+        configDesbloqueada = true;
+        document.getElementById('inputApiUrl').value = apiUrl;
+        document.getElementById('configBloqueada').classList.add('hidden');
+        document.getElementById('configDesbloqueada').classList.remove('hidden');
+      } catch (err) {
+        status.textContent = `Erro ao validar PIN: ${err.message}`;
+        status.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Desbloquear';
+      }
+    }
+
     function restaurarUrlPadrao() {
+      if (!configDesbloqueada) return;
       document.getElementById('inputApiUrl').value = DEFAULT_API_URL;
     }
 
     function salvarConfig() {
+      if (!configDesbloqueada) return;
       const novaUrl = document.getElementById('inputApiUrl').value.trim();
       if (!novaUrl.startsWith('http')) {
         mostrarToast('Informe uma URL válida terminando em /exec', 'erro');
