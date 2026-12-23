@@ -196,11 +196,11 @@
     </div>
   </div>
 
-  <!-- Modal Cadastro -->
+  <!-- Modal Cadastro e Edição de Música -->
   <div id="modalCadastro" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base">Cadastrar Nova Música</h3>
+        <h3 id="tituloModalMusica" class="font-bold text-base">Cadastrar Nova Música</h3>
         <button onclick="fecharModalCadastro()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/>
@@ -208,7 +208,7 @@
         </button>
       </div>
 
-      <form id="formCadastro" onsubmit="enviarNovaMusica(event)" class="p-5 space-y-4">
+      <form id="formCadastro" onsubmit="salvarMusica(event)" class="p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Nome da Música *</label>
           <input id="cadNome" type="text" required placeholder="Ex: Alegrai-vos no Senhor" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-brand-500 outline-none text-sm" />
@@ -252,14 +252,24 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Partitura (PDF / Imagem)</label>
+          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Partitura (PDF / Imagem)</label>
+            <p id="infoPartituraAtual" class="hidden text-[11px] text-slate-500 dark:text-slate-400"></p>
             <input id="cadPartitura" type="file" accept=".pdf,image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 dark:file:bg-brand-900/40 dark:file:text-brand-300" />
+            <label id="wrapRemoverPartitura" class="hidden flex items-center gap-1.5 text-[11px] text-red-600 dark:text-red-400 cursor-pointer pt-0.5">
+              <input id="checkRemoverPartitura" type="checkbox" class="rounded border-slate-300" />
+              Remover partitura atual
+            </label>
           </div>
 
-          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Áudio (MP3 / M4A / WAV)</label>
+          <div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Áudio (MP3 / M4A / WAV)</label>
+            <p id="infoAudioAtual" class="hidden text-[11px] text-slate-500 dark:text-slate-400"></p>
             <input id="cadAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-900/40 dark:file:text-emerald-300" />
+            <label id="wrapRemoverAudio" class="hidden flex items-center gap-1.5 text-[11px] text-red-600 dark:text-red-400 cursor-pointer pt-0.5">
+              <input id="checkRemoverAudio" type="checkbox" class="rounded border-slate-300" />
+              Remover áudio atual
+            </label>
           </div>
         </div>
 
@@ -315,7 +325,7 @@
         </div>
       </form>
 
-      <!-- Etapa 2: Edição da API (liberada após PIN válido) -->
+      <!-- Etapa 2: Edição da API -->
       <div id="configDesbloqueada" class="hidden p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">URL do Google Apps Script (/exec)</label>
@@ -337,10 +347,12 @@
   <div id="toast" class="hidden fixed top-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white"></div>
 
   <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwh1G26IoJ_aOODZDdqjAJGt_HTAK-HITI3yMmzt-TCtgWB-Om3CIUFeRzLozJQ7PqkjQ/exec';
+    // Se você trocou por outra URL de implantação no Apps Script, substitua aqui:
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzotopIbySIBR6q4rCrfPtgdi5Cl_VWkKrSZQWJR74CxL902vxh31fuUkjeShFy3fcU/exec';
 
     let apiUrl = localStorage.getItem('acervo_api_url') || DEFAULT_API_URL;
     let configDesbloqueada = false;
+    let editandoId = null;
     let musicas = [];
     let categoriasDisponiveis = ['Todas'];
     let tiposDisponiveis = ['Todos'];
@@ -510,12 +522,21 @@
                   </span>
                 </div>
               </div>
-              <button onclick="excluirMusicaIdx(${idxGlobal})" title="Excluir música"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="abrirModalEdicaoIdx(${idxGlobal})" title="Editar música"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/>
+                  </svg>
+                </button>
+                <button onclick="excluirMusicaIdx(${idxGlobal})" title="Excluir música"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -592,13 +613,63 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(texto.trim())}`, '_blank', 'noopener');
     }
 
+    // Modal Cadastro / Edição
     function abrirModalCadastro() {
+      editandoId = null;
       document.getElementById('formCadastro').reset();
+      document.getElementById('tituloModalMusica').textContent = 'Cadastrar Nova Música';
+      document.getElementById('btnSalvarMusica').textContent = 'Salvar no Drive';
+      document.getElementById('infoPartituraAtual').classList.add('hidden');
+      document.getElementById('infoAudioAtual').classList.add('hidden');
+      document.getElementById('wrapRemoverPartitura').classList.add('hidden');
+      document.getElementById('wrapRemoverAudio').classList.add('hidden');
+      document.getElementById('statusCadastro').classList.add('hidden');
+      document.getElementById('modalCadastro').classList.remove('hidden');
+    }
+
+    function abrirModalEdicaoIdx(idx) {
+      const m = musicas[idx];
+      if (!m) return;
+
+      editandoId = m.id;
+      document.getElementById('formCadastro').reset();
+      document.getElementById('tituloModalMusica').textContent = 'Editar Música';
+      document.getElementById('btnSalvarMusica').textContent = 'Salvar Alterações';
+
+      document.getElementById('cadNome').value = m.nome || '';
+      document.getElementById('cadCategoria').value = m.categoria || '';
+      document.getElementById('cadTipo').value = m.tipo || '';
+
+      const infoP = document.getElementById('infoPartituraAtual');
+      const wrapRemP = document.getElementById('wrapRemoverPartitura');
+      if (m.partituraUrl) {
+        infoP.textContent = 'Já possui partitura. Envie outra só se quiser substituir.';
+        infoP.classList.remove('hidden');
+        wrapRemP.classList.remove('hidden');
+      } else {
+        infoP.textContent = 'Sem partitura anexada. Você pode enviar uma agora.';
+        infoP.classList.remove('hidden');
+        wrapRemP.classList.add('hidden');
+      }
+
+      const infoA = document.getElementById('infoAudioAtual');
+      const wrapRemA = document.getElementById('wrapRemoverAudio');
+      if (m.audioUrl) {
+        infoA.textContent = 'Já possui áudio. Envie outro só se quiser substituir.';
+        infoA.classList.remove('hidden');
+        wrapRemA.classList.remove('hidden');
+      } else {
+        infoA.textContent = 'Sem áudio anexado. Você pode enviar um agora.';
+        infoA.classList.remove('hidden');
+        wrapRemA.classList.add('hidden');
+      }
+
       document.getElementById('statusCadastro').classList.add('hidden');
       document.getElementById('modalCadastro').classList.remove('hidden');
     }
 
     function fecharModalCadastro() {
+      editandoId = null;
       document.getElementById('modalCadastro').classList.add('hidden');
     }
 
@@ -614,10 +685,11 @@
       });
     }
 
-    async function enviarNovaMusica(e) {
+    async function salvarMusica(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSalvarMusica');
       const statusBox = document.getElementById('statusCadastro');
+      const ehEdicao = Boolean(editandoId);
 
       const nome = document.getElementById('cadNome').value.trim();
       const categoria = document.getElementById('cadCategoria').value.trim();
@@ -627,14 +699,23 @@
       const fileAudio = document.getElementById('cadAudio').files[0];
 
       btn.disabled = true;
-      btn.textContent = 'Enviando...';
+      btn.textContent = ehEdicao ? 'Salvando...' : 'Enviando...';
 
       statusBox.className = 'text-xs p-3 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300';
-      statusBox.textContent = 'Subindo arquivos para o Google Drive (pode levar alguns segundos)...';
+      statusBox.textContent = ehEdicao
+        ? 'Atualizando dados na planilha e no Google Drive...'
+        : 'Subindo arquivos para o Google Drive (pode levar alguns segundos)...';
       statusBox.classList.remove('hidden');
 
       try {
         const payload = { nome, categoria, tipo, pin };
+
+        if (ehEdicao) {
+          payload.action = 'edit';
+          payload.id = editandoId;
+          payload.removerPartitura = document.getElementById('checkRemoverPartitura').checked;
+          payload.removerAudio = document.getElementById('checkRemoverAudio').checked;
+        }
 
         if (filePartitura) {
           payload.partituraBase64 = await lerArquivoBase64(filePartitura);
@@ -665,23 +746,35 @@
 
         if (!data.ok) throw new Error(data.error || 'Erro desconhecido no Apps Script.');
 
-        if (data.item) {
-          musicas.unshift(data.item);
+        if (ehEdicao && data.item) {
+          const idx = musicas.findIndex(x => String(x.id) === String(editandoId));
+          if (idx !== -1) {
+            musicas[idx] = data.item;
+          } else {
+            await carregarAcervo();
+          }
           montarFiltros();
           renderizarLista();
+          fecharModalCadastro();
+          mostrarToast('Música atualizada com sucesso!');
         } else {
-          await carregarAcervo();
+          if (data.item) {
+            musicas.unshift(data.item);
+            montarFiltros();
+            renderizarLista();
+          } else {
+            await carregarAcervo();
+          }
+          fecharModalCadastro();
+          mostrarToast('Música salva no Drive e na planilha!');
         }
-
-        fecharModalCadastro();
-        mostrarToast('Música salva no Drive e na planilha!');
       } catch (err) {
         console.error(err);
         statusBox.className = 'text-xs p-3 rounded-xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300';
         statusBox.textContent = `Erro ao salvar: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Salvar no Drive';
+        btn.textContent = editandoId ? 'Salvar Alterações' : 'Salvar no Drive';
       }
     }
 
